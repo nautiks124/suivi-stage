@@ -1,5 +1,5 @@
 nom,activite,taille,url_carrieres
-Air Liquide,chi,GE,
+Air Liquide,chi,GE,https://airliquidehr.wd3.myworkdayjobs.com/AirLiquideExternalCareer
 Arkema,chi,GE,
 Syensqo,chi,GE,
 TotalEnergies,chi,GE,
@@ -67,8 +67,8 @@ Würth France,supply,ETI,
 Renault Group,supply,GE,
 Stellantis,supply,GE,
 Airbus,supply,GE,
-Michelin,prod,GE,
-Thales,prod,GE,
+Michelin,prod,GE,https://michelinhr.wd3.myworkdayjobs.com/Michelin
+Thales,prod,GE,https://thales.wd3.myworkdayjobs.com/Careers
 Valeo,prod,GE,
 Forvia,prod,GE,
 OPmobility,prod,GE,
@@ -126,7 +126,7 @@ Derichebourg,mai,GE,
 Otis France,mai,GE,
 Kone France,mai,GE,
 EDF,mai,GE,
-Sanofi,qual,GE,
+Sanofi,qual,GE,https://sanofi.wd3.myworkdayjobs.com/SanofiCareers
 Servier,qual,GE,
 Pierre Fabre,qual,ETI,
 Ipsen,qual,GE,
@@ -174,3 +174,4 @@ Dassault Systèmes,data,GE,
 Wavestone,data,ETI,
 Alten,ci,GE,
 Akkodis,ci,GE,
+Novartis,qual,GE,https://novartis.wd3.myworkdayjobs.com/Novartis_Careers
