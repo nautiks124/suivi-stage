@@ -1,0 +1,26 @@
+name: Collecte des offres
+on:
+  schedule:
+    - cron: "17 */2 * * *"
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  collecte:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python collecte.py
+      - name: Publier offers.json
+        run: |
+          git config user.name "collecte-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add docs/offers.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Mise à jour des offres"
+            git push
+          fi

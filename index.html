@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mon suivi de stage</title>
+<style>
+:root{color-scheme:light dark;--bg:#EEF1F6;--card:#fff;--ink:#12233F;--mut:#5A6781;--line:#D3DAE6;--ac:#1B4F9C;--acf:#fff;--ok:#1E7A4C;--wa:#B26A00;--bad:#B3322B}
+@media(prefers-color-scheme:dark){:root{--bg:#0F1726;--card:#17233A;--ink:#E6ECF7;--mut:#93A1BD;--line:#2A3A59;--ac:#6AA2F2;--acf:#0F1726;--ok:#4CC38A;--wa:#E0A040;--bad:#F27A72}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Bahnschrift,"DIN Alternate","Segoe UI",system-ui,sans-serif}
+header{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;padding:16px 20px;border-bottom:2px solid var(--ink);background:var(--card)}
+h1{font-size:20px;margin:0;letter-spacing:.2px}
+nav{display:flex;gap:4px;flex:1}
+button,.btn,select,input,textarea{font:inherit;color:inherit}
+button,.btn{border:1px solid var(--line);background:var(--card);padding:7px 12px;border-radius:6px;cursor:pointer;text-decoration:none;display:inline-block}
+button:hover,.btn:hover{border-color:var(--ac)}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--ac);outline-offset:2px}
+nav button{border:0;border-bottom:3px solid transparent;border-radius:0;background:none;padding:8px 12px}
+nav button.on{border-bottom-color:var(--ac);font-weight:700}
+nav i{font-style:normal;font-size:12px;background:var(--line);border-radius:10px;padding:1px 7px;margin-left:4px}
+.pri{background:var(--ac);color:var(--acf);border-color:var(--ac);font-weight:600}
+.ghost{border-color:transparent;color:var(--mut)}
+.ok{color:var(--ok)}.warn{color:var(--wa)}
+#ban{background:var(--wa);color:#fff;padding:10px 20px;font-weight:600}
+main{max-width:1000px;margin:0 auto;padding:20px}
+input,select,textarea{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:7px 10px;min-width:0}
+.bar,.form,.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.bar input{flex:1;min-width:180px}
+.form input,.form select{flex:1 1 200px}
+.add{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:10px 14px}
+.add summary{cursor:pointer;font-weight:700}
+.card{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--ac);border-radius:8px;padding:12px 16px;margin:10px 0}
+.top{display:flex;justify-content:space-between;gap:10px;align-items:start}
+h3{margin:0;font-size:16px}
+.mut{color:var(--mut);margin:2px 0 0;font-size:14px}
+.tag{font-size:12px;border:1px solid var(--line);border-radius:10px;padding:1px 9px;white-space:nowrap;color:var(--mut)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 12px}
+.chips button b{font-size:18px;margin-right:6px}
+.chips button.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.srow{display:grid;grid-template-columns:2fr auto 130px 140px 2fr auto;gap:8px;align-items:center;background:var(--card);border:1px solid var(--line);border-left:4px solid var(--mut);border-radius:8px;padding:10px 12px;margin:8px 0}
+.s-postule{border-left-color:var(--ac)}.s-entretien{border-left-color:var(--wa)}.s-accepte{border-left-color:var(--ok)}.s-refuse{border-left-color:var(--bad)}
+.empty{color:var(--mut);padding:24px 0}
+table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line)}
+td,th{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}
+td a{margin-right:10px;color:var(--ac)}
+.big{font-size:22px;font-weight:700;margin:0 0 4px}
+.note{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:12px 16px;margin:12px 0;font-size:14px}
+textarea{width:100%;min-height:90px}
+@media(max-width:760px){.srow{grid-template-columns:1fr 1fr}.srow>:first-child{grid-column:1/-1}}
+</style></head><body>
+<header><h1>Recherche de stage</h1><nav id="nav"></nav>
+<div class="row" style="margin:0"><button data-act="exp">Exporter</button><label class="btn">Importer<input type="file" id="imp" accept=".json" hidden></label></div></header>
+<div id="ban" hidden></div>
+<main id="app"></main>
+<script>
+const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const CATS={supply:['Supply chain','supply chain'],log:['Logistique','logistique'],ach:['Achats','achats'],prod:['Production','production industrielle'],mai:['Maintenance','maintenance industrielle'],qual:['Qualité / HSE','qualité'],rh:['RH','ressources humaines'],chi:['Chimie / Process','chimie procédés'],ci:['Amélioration continue','amélioration continue lean'],data:['Data / SI','data supply chain'],autre:['Autre','']};
+const ST={todo:'À postuler',postule:'Postulé',entretien:'Entretien',accepte:'Accepté',refuse:'Refusé'};
+const SEED=`Air Liquide|chi|GE;Arkema|chi|GE;Syensqo|chi|GE;TotalEnergies|chi|GE;Imerys|chi|GE;Roquette|chi|ETI;Schneider Electric|supply|GE;Hermès|supply|GE;Heineken|supply|GE;Danone|supply|GE;L’Oréal|supply|GE;LVMH|supply|GE;Decathlon|supply|GE;Leroy Merlin|supply|GE;Carrefour|supply|GE;Auchan|supply|GE;SEB|supply|GE;Pernod Ricard|supply|GE;Lactalis|supply|GE;Bonduelle|supply|ETI;Somfy|supply|ETI;Clarins|supply|ETI;Rémy Cointreau|supply|ETI;Renault Group|supply|GE;Stellantis|supply|GE;Airbus|supply|GE;Air France Industries|mai|GE;Safran|mai|GE;Engie|mai|GE;Veolia|mai|GE;Michelin|prod|GE;Thales|prod|GE;Valeo|prod|GE;Forvia|prod|GE;Saint-Gobain|prod|GE;Legrand|prod|GE;Alstom|prod|GE;Nexans|prod|GE;Mersen|prod|ETI;Fives|prod|ETI;Manitou|prod|ETI;Tarkett|prod|ETI;Vicat|prod|ETI;Sanofi|qual|GE;Servier|qual|GE;Pierre Fabre|qual|ETI;Bureau Veritas|qual|GE;Geodis|log|GE;Kuehne+Nagel|log|GE;DHL Supply Chain|log|GE;CEVA Logistics|log|GE;CMA CGM|log|GE;ID Logistics|log|ETI;Randstad|rh|GE;Adecco|rh|GE;Michael Page|rh|GE;Hays|rh|GE`;
+const KEY='stage_tracker_v1';
+let S={offers:[],companies:[],last:Date.now()};
+try{const r=localStorage.getItem(KEY);if(r)S=JSON.parse(r)}catch(e){}
+if(!S.companies||!S.companies.length)S.companies=SEED.split(';').map(l=>{const[a,b,c]=l.split('|');return{name:a,cat:b,size:c}});
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const safe=u=>/^https?:\/\//i.test(u)?u:'#',fmt=t=>t?new Date(t).toLocaleDateString('fr-FR'):'',old=t=>!t||Date.now()-t>14*864e5;
+const enc=encodeURIComponent,uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+let tab='offres',F={cat:'',q:'',st:'',size:''},notified=false;
+const T={offres:'Offres',suivi:'Suivi',veille:'Veille',ent:'Entreprises'};
+const catOpts=(sel,all)=>(all?'<option value="">Toutes les activités</option>':'')+Object.entries(CATS).map(([k,v])=>`<option value="${k}"${k===sel?' selected':''}>${v[0]}</option>`).join('');
+const B=[['LinkedIn',q=>`https://www.linkedin.com/jobs/search/?keywords=${q}&location=France`],['Indeed',q=>`https://fr.indeed.com/jobs?q=${q}&l=France`],['JobTeaser',q=>`https://www.jobteaser.com/fr/job-offers?q=${q}`],['Welcome to the Jungle',q=>`https://www.welcometothejungle.com/fr/jobs?query=${q}`],['HelloWork',q=>`https://www.hellowork.com/fr-fr/emploi/recherche.html?k=${q}`]];
+const link=o=>`<a class="btn pri" href="${esc(safe(o.url))}" target="_blank" rel="noopener noreferrer">Ouvrir l’offre</a>`;
+const card=o=>`<article class="card"><div class="top"><h3>${esc(o.title)}</h3><span class="tag">${CATS[o.cat]?.[0]||'Autre'}</span></div><p class="mut">${esc(o.company)}${o.loc?', '+esc(o.loc):''}</p><div class="row">${link(o)}<button data-act="applied" data-id="${o.id}">J’ai postulé</button><button data-act="check" data-id="${o.id}" class="${old(o.ver)?'warn':'ok'}">${o.ver?'Lien vérifié le '+fmt(o.ver):'Marquer le lien comme vérifié'}</button><button data-act="del" data-id="${o.id}" class="ghost">Supprimer</button></div></article>`;
+const row=o=>`<div class="srow s-${o.status}"><div><b>${esc(o.title)}</b><div class="mut">${esc(o.company)}, ${CATS[o.cat]?.[0]||'Autre'}</div></div><a href="${esc(safe(o.url))}" target="_blank" rel="noopener noreferrer">Offre</a><select data-act="st" data-id="${o.id}" aria-label="Statut">${Object.entries(ST).map(([k,v])=>`<option value="${k}"${k===o.status?' selected':''}>${v}</option>`).join('')}</select><input type="date" data-act="dt" data-id="${o.id}" value="${esc(o.date||'')}" aria-label="Date de candidature"><input data-act="nt" data-id="${o.id}" placeholder="Notes : relance, contact…" value="${esc(o.notes||'')}"><button class="ghost" data-act="del" data-id="${o.id}" aria-label="Supprimer">×</button></div>`;
+function render(){
+ $('#nav').innerHTML=Object.entries(T).map(([k,v])=>`<button data-tab="${k}" class="${k===tab?'on':''}">${v}${k==='offres'?` <i>${S.offers.filter(o=>o.status==='todo').length}</i>`:k==='suivi'?` <i>${S.offers.filter(o=>o.status!=='todo').length}</i>`:''}</button>`).join('');
+ const a=$('#app');
+ if(tab==='offres')a.innerHTML=`<details class="add"><summary>Ajouter une offre</summary><div class="form"><input id="f-co" list="cos" placeholder="Entreprise"><datalist id="cos">${S.companies.map(c=>`<option value="${esc(c.name)}">`).join('')}</datalist><input id="f-ti" placeholder="Intitulé du poste"><select id="f-ca">${catOpts('supply')}</select><input id="f-lo" placeholder="Lieu"><input id="f-ur" type="url" placeholder="Lien direct vers l’offre (https://…)"><button class="pri" data-act="addo">Enregistrer l’offre</button></div></details><div class="bar"><input id="q" placeholder="Rechercher un poste ou une entreprise" value="${esc(F.q)}"><select id="fc">${catOpts(F.cat,1)}</select></div><div id="out"></div>`;
+ if(tab==='suivi'){const n=k=>S.offers.filter(o=>o.status===k).length;a.innerHTML=`<div class="chips">${Object.entries(ST).filter(([k])=>k!=='todo').map(([k,v])=>`<button data-st="${k}" class="${F.st===k?'on':''}"><b>${n(k)}</b>${v}</button>`).join('')}</div><div id="out"></div>`}
+ if(tab==='veille')a.innerHTML=`<p class="big" id="cd"></p><p class="mut">Un fichier HTML ne peut pas lire les sites d’emploi à ta place (ils bloquent ce type d’accès). Cet onglet te donne donc des recherches déjà prêtes, qui ne tombent jamais en lien mort, et te rappelle de les relancer toutes les 2 h tant que la page est ouverte.</p><div class="row"><button class="pri" data-act="swept">J’ai fait ma veille</button><button data-act="notif">Activer les notifications</button></div><div class="bar"><input id="feed" placeholder="Adresse de ton offers.json (https://…)" value="${esc(S.feed||'')}"><button data-act="sync">Synchroniser</button></div><p class="mut" id="syn">${esc(S.syn||'')}</p><div class="bar"><select id="fc">${catOpts(F.cat,1)}</select></div><table><tbody>${Object.entries(CATS).filter(([k,v])=>v[1]&&(!F.cat||F.cat===k)).map(([k,v])=>`<tr><th>${v[0]}</th><td>${B.map(([n,f])=>`<a href="${f(enc('stage '+v[1]))}" target="_blank" rel="noopener noreferrer">${n}</a>`).join('')}</td></tr>`).join('')}</tbody></table><p class="note">Quand tu trouves une bonne offre, copie son lien dans l’onglet Offres : elle y reste triable et suivie.</p>`;
+ if(tab==='ent')a.innerHTML=`<p class="big">${S.companies.length} entreprises <span class="mut">sur 500 visées</span></p><details class="add"><summary>Ajouter des entreprises</summary><div class="form"><input id="c-n" placeholder="Nom"><select id="c-c">${catOpts('supply')}</select><select id="c-s"><option>PME</option><option>ETI</option><option>GE</option></select><button class="pri" data-act="addc">Ajouter</button></div><p class="mut">Ou colle une liste, une entreprise par ligne : Nom;activité;taille (activités : ${Object.keys(CATS).join(', ')} ; tailles : PME, ETI, GE)</p><textarea id="c-l" placeholder="Exemple : Entreprise Martin;prod;PME"></textarea><button data-act="impc">Importer la liste</button></details><div class="bar"><input id="q" placeholder="Rechercher une entreprise" value="${esc(F.q)}"><select id="fc">${catOpts(F.cat,1)}</select><select id="fs"><option value="">Toutes les tailles</option>${['PME','ETI','GE'].map(s=>`<option${F.size===s?' selected':''}>${s}</option>`).join('')}</select></div><div id="out"></div>`;
+ list();tick();
+}
+function list(){const o=$('#out');if(!o)return;const q=F.q.toLowerCase();
+ if(tab==='offres'){const r=S.offers.filter(x=>x.status==='todo'&&(!F.cat||x.cat===F.cat)&&(!q||(x.title+x.company).toLowerCase().includes(q)));o.innerHTML=r.map(card).join('')||'<p class="empty">Aucune offre ici. Lance une recherche dans l’onglet Veille, puis ajoute les offres qui t’intéressent avec leur lien direct.</p>'}
+ if(tab==='suivi'){const r=S.offers.filter(x=>x.status!=='todo'&&(!F.st||x.status===F.st)).sort((a,b)=>(b.date||'').localeCompare(a.date||''));o.innerHTML=r.map(row).join('')||'<p class="empty">Rien à suivre pour l’instant. Clique sur « J’ai postulé » depuis une offre.</p>'}
+ if(tab==='ent'){const r=S.companies.filter(c=>(!F.cat||c.cat===F.cat)&&(!F.size||c.size===F.size)&&(!q||c.name.toLowerCase().includes(q)));o.innerHTML=`<table><tbody>${r.map(c=>`<tr><td><b>${esc(c.name)}</b></td><td>${CATS[c.cat]?.[0]||'Autre'}</td><td>${esc(c.size)}</td><td><a href="https://www.linkedin.com/jobs/search/?keywords=${enc('stage '+c.name)}" target="_blank" rel="noopener noreferrer">Stages sur LinkedIn</a><a href="https://www.google.com/search?q=${enc(c.name+' carrières stage')}" target="_blank" rel="noopener noreferrer">Site carrières</a><button class="ghost" data-act="pre" data-n="${esc(c.name)}" data-c="${esc(c.cat)}">+ offre</button></td></tr>`).join('')}</tbody></table>`}
+}
+function tick(){const d=S.last+72e5-Date.now(),b=$('#ban');
+ if(d<=0){b.hidden=false;b.textContent='Plus de 2 h depuis ta dernière veille : relance tes recherches (onglet Veille).';if(!notified){notified=true;document.title='🔔 Veille à refaire';try{Notification.permission==='granted'&&new Notification('Veille stage',{body:'Plus de 2 h depuis la dernière veille.'})}catch(e){}}}else b.hidden=true;
+ const c=$('#cd');if(c)c.textContent=d>0?`Prochaine veille dans ${Math.floor(d/36e5)} h ${String(Math.floor(d%36e5/6e4)).padStart(2,'0')} min`:'Veille à refaire maintenant'}
+setInterval(tick,1000);
+async function sync(){let u=(S.feed||'offers.json').trim(),n=0;
+ try{u=new URL(u,location.href).href;if(!/^https:/.test(u))return;
+  const r=await fetch(u+(u.includes('?')?'&':'?')+'t='+Date.now(),{cache:'no-store'});if(!r.ok)throw 0;const d=await r.json();
+  S.seen=S.seen||[];
+  for(const x of d.offers||[]){if(!/^https?:\/\//i.test(x.url)||S.seen.includes(x.id))continue;S.seen.push(x.id);S.offers.unshift({id:'a'+x.id,company:x.company||'?',title:x.title,cat:CATS[x.cat]?x.cat:'autre',loc:x.loc||'',url:x.url,status:'todo',added:Date.now(),ver:Date.parse(x.checked)||Date.now()});n++}
+  S.syn='Dernière synchronisation : '+new Date().toLocaleString('fr-FR')+', '+n+' nouvelle(s) offre(s).'}
+ catch(e){if(S.feed)S.syn='Synchronisation impossible : vérifie l’adresse de offers.json.';else return}
+ save();const s=$('#syn');if(s)s.textContent=S.syn;if(n)render()}
+const find=id=>S.offers.find(o=>o.id===id);
+document.addEventListener('click',e=>{
+ const t=e.target.closest('[data-tab],[data-act],[data-st]');if(!t)return;
+ if(t.dataset.tab){tab=t.dataset.tab;F={cat:'',q:'',st:'',size:''};return render()}
+ if(t.dataset.st){F.st=F.st===t.dataset.st?'':t.dataset.st;return render()}
+ const act=t.dataset.act,o=find(t.dataset.id);
+ if(act==='applied'&&o){o.status='postule';o.date=new Date().toISOString().slice(0,10)}
+ else if(act==='check'&&o)o.ver=Date.now();
+ else if(act==='del'&&o){if(!confirm('Supprimer « '+o.title+' » ?'))return;S.offers=S.offers.filter(x=>x!==o)}
+ else if(act==='addo'){const g=i=>$(i).value.trim(),u=g('#f-ur');if(!g('#f-co')||!g('#f-ti')||!/^https?:\/\/\S+$/i.test(u)){alert('Renseigne l’entreprise, le poste et un lien complet commençant par https://');return}
+  S.offers.unshift({id:uid(),company:g('#f-co'),title:g('#f-ti'),cat:$('#f-ca').value,loc:g('#f-lo'),url:u,status:'todo',added:Date.now(),ver:Date.now()})}
+ else if(act==='addc'){const n=$('#c-n').value.trim();if(!n)return;S.companies.unshift({name:n,cat:$('#c-c').value,size:$('#c-s').value})}
+ else if(act==='impc'){const L=$('#c-l').value.split('\n').map(l=>l.split(';').map(x=>x.trim())).filter(p=>p[0]);S.companies.push(...L.map(p=>({name:p[0],cat:CATS[p[1]]?p[1]:'autre',size:['PME','ETI','GE'].includes(p[2])?p[2]:'ETI'})))}
+ else if(act==='pre'){tab='offres';render();$('.add').open=true;$('#f-co').value=t.dataset.n;$('#f-ca').value=t.dataset.c;return}
+ else if(act==='sync'){S.feed=$('#feed').value.trim();save();sync();return}
+ else if(act==='swept'){S.last=Date.now();notified=false;document.title='Mon suivi de stage';sync()}
+ else if(act==='notif'){try{Notification.requestPermission()}catch(x){}return}
+ else if(act==='exp'){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(S,null,1)],{type:'application/json'}));a.download='suivi-stage.json';a.click();return}
+ else return;
+ save();render()});
+document.addEventListener('input',e=>{if(e.target.id==='q'){F.q=e.target.value;list()}});
+document.addEventListener('change',e=>{const t=e.target,o=find(t.dataset.id);
+ if(t.id==='fc'){F.cat=t.value;return tab==='veille'?render():list()}
+ if(t.id==='fs'){F.size=t.value;return list()}
+ if(t.id==='imp'){const r=new FileReader();r.onload=()=>{try{const d=JSON.parse(r.result);if(!Array.isArray(d.offers)||!Array.isArray(d.companies))throw 0;d.offers=d.offers.filter(x=>/^https?:\/\//i.test(x.url));S=d;save();render()}catch(x){alert('Fichier invalide.')}};r.readAsText(t.files[0]);return}
+ if(!o)return;
+ if(t.dataset.act==='st'){o.status=t.value;if(t.value!=='todo'&&!o.date)o.date=new Date().toISOString().slice(0,10);save();render()}
+ if(t.dataset.act==='dt'){o.date=t.value;save()}
+ if(t.dataset.act==='nt'){o.notes=t.value;save()}});
+render();sync();setInterval(sync,72e5);
+</script></body></html>
