@@ -1,0 +1,25 @@
+name: Découverte des sites carrières
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  decouverte:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install requests
+      - run: python decouvrir.py
+      - name: Enregistrer companies.csv
+        run: |
+          git config user.name "collecte-bot"
+          git config user.email "bot@users.noreply.github.com"
+          git add companies.csv
+          if ! git diff --cached --quiet; then
+            git commit -m "Adresses carrières trouvées"
+            git push
+          fi
